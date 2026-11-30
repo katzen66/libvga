@@ -8,21 +8,24 @@
     mov x, y
 
 pixel_zone:
-    jmp --x pixel_zone    ; sleep while pixel zone
+    jmp x-- pixel_zone    ; sleep while pixel zone
     
     set x, 6             ; front porch (6 + 1 instruction + 1 cmp)
 front_porch:
-    jmp --x front_porch   ; sleep while front_porch
+    jmp x-- front_porch   ; sleep while front_porch
 
     set pins, 0   ; Flash off
-    set x, 45
+    set x, 22
 hsync_signal:
-    jmp --x hsync_signal   ; keep sync for (45 + 2 instruction + 1 cmp)
+    jmp x-- hsync_signal
+    set x, 21
+hsync_signal2:
+    jmp x-- hsync_signal2   ; sync pulse: 48 cycles total
 
     set pins, 1
     set x, 21
 back_porch:     ; back porch (21 + 2 instruction + 1 cmp)
-    jmp --x back_porch
+    jmp x-- back_porch
 
     irq nowait 7
 .wrap             ; continue

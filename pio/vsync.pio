@@ -9,24 +9,28 @@
 
 line_zone:
     wait 1 irq 7
-    jmp --x line_zone    ; sleep while line zone
+    jmp x-- line_zone    ; sleep while line zone
     
     set x, 9             ; front porch (9 + 1 through)
 front_porch:
     wait 1 irq 7
-    jmp --x front_porch   ; sleep while front_porch
+    jmp x-- front_porch   ; sleep while front_porch
 
     set pins, 0   ; Flash off
     set x, 1
 vsync_signal:
     wait 1 irq 7
-    jmp --x vsync_signal   ; keep sync for 2 lines ( 1 + 1 through)
+    jmp x-- vsync_signal   ; keep sync for 2 lines ( 1 + 1 through)
 
     set pins, 1
-    set x, 32
-back_porch:     ; back porch (32 + 1 through)
+    set x, 16
+back_porch:
     wait 1 irq 7
-    jmp --x back_porch
+    jmp x-- back_porch
+    set x, 15
+back_porch2:     ; back porch: 33 lines total (17 + 16)
+    wait 1 irq 7
+    jmp x-- back_porch2
 
     irq nowait 3
 .wrap             ; continue
