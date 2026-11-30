@@ -16,7 +16,7 @@ SDK_CMAKE = -DCMAKE_SYSTEM_NAME=Generic \
 	-DPICO_SDK_PATH=/usr/share/pico-sdk \
 	-DPICO_PLATFORM=rp2040
 
-SOURCES = main.c vga.pio
+SOURCES = libvga.c
 
 build/libvga.uf2: $(SOURCES) CMakeLists.txt pico_sdk_import.cmake
 	cmake -B build $(SDK_CMAKE) && cmake --build build
