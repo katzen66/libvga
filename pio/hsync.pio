@@ -2,31 +2,17 @@
 
 .program hsync
     pull block
-    set pins, 1   ; pulse is on by default
 
 .wrap_target
+    set pins 1
     mov x, osr
 
-pixel_zone:
-    jmp x-- pixel_zone    ; sleep while pixel zone
+hsync_inactive:
+    jmp x-- hsync_inactive
 
-    set x, 6             ; front porch (6 + 1 instruction + 1 cmp)
-front_porch:
-    jmp x-- front_porch   ; sleep while front_porch
-
-    set pins, 0   ; Flash off (20 + 1 instruction + 1 loopcmp + 1 hsynccmp)
-    set y, 1
-hsync_signal: 
-    set x, 20
-loop:
-    jmp x-- loop
-    jmp y-- hsync_signal
-    set pins, 1
-    set x, 20
-back_porch:     ; back porch (20 + 2 instruction + 1 cmp + 1 wait)
-    jmp x-- back_porch
-
-    irq nowait 2
+    set pins, 0 [24]   ; Flash off (20 + 1 instruction + 1 loopcmp + 1 hsynccmp)
+    set y, 1 [22]
+    irq nowait 6
 .wrap             ; continue
 
 
