@@ -6,24 +6,24 @@
 .wrap_target
     mov x, osr
 active:
-    wait 1 irq 7
+    wait 1 irq 2
     irq nowait 1
     jmp x-- active
 
     set y, 9
 frontporch:
-    wait 1 irq 7
+    wait 1 irq 2
     jmp y-- frontporch
 
     set pins, 0
     set x, 1
 sync_signal:
-    wait 1 irq 7
+    wait 1 irq 2
     jmp x--, sync_signal
 
     set y, 31
 backporch:
-    wait 1 irq 7 side 1
+    wait 1 irq 2 side 1
     jmp y-- backporch
 .wrap
 

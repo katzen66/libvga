@@ -1,0 +1,41 @@
+.pio_version 0
+
+.program rgb
+    pull block
+    set pins, 0b01111
+
+.wrap_target
+    mov x, osr
+
+pixel_zone:
+    jmp x-- pixel_zone    ; sleep while pixel zone
+
+    set x, 6             ; front porch (6 + 1 instruction + 1 cmp)
+front_porch:
+    jmp x-- front_porch   ; sleep while front_porch
+
+    set pins, 0b00000
+    set y, 1
+hsync_signal: 
+    set x, 20
+loop:
+    jmp x-- loop
+    jmp y-- hsync_signal
+    set x, 20
+back_porch:     ; back porch (20 + 1 instruction + 1 cmp)
+    jmp x-- back_porch
+    set pins, 0b01111
+    irq nowait 6
+.wrap             ; continue
+
+
+% c-sdk {
+void rgb_init(PIO pio, uint sm, uint offset, uint pin) {
+   for (uint i = 0; i < 4; i++) pio_gpio_init(pio, pin + i);
+   pio_sm_set_consecutive_pindirs(pio, sm, pin, 4, true);
+   pio_sm_config c = rgb_program_get_default_config(offset);
+   sm_config_set_clkdiv(&c, 10);
+   sm_config_set_set_pins(&c, pin, 4);
+   pio_sm_init(pio, sm, offset, &c);
+}
+%}
