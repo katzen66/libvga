@@ -13,6 +13,7 @@ add_executable(libvga
 # Generate headers from PIO programs.
 pico_generate_pio_header(libvga ${CMAKE_CURRENT_LIST_DIR}/pio/hsync.pio)
 pico_generate_pio_header(libvga ${CMAKE_CURRENT_LIST_DIR}/pio/vsync.pio)
+pico_generate_pio_header(libvga ${CMAKE_CURRENT_LIST_DIR}/pio/rgb.pio)
 
 target_link_libraries(libvga
     pico_stdlib

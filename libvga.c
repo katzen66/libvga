@@ -2,6 +2,7 @@
 #include "hardware/pio.h"
 #include "hsync.pio.h"
 #include "vsync.pio.h"
+#include "rgb.pio.h"
 #include "pico/stdlib.h"
 
 #define H_ACTIVE 655   // (active + frontporch - 1) - one cycle delay for mov
@@ -10,8 +11,7 @@
 #define H_WAIT WIDTH+16 -1
 #define V_WAIT HEIGHT -1
 #define RGB_ACTIVE WIDTH/2 -1
-char fb[FBSIZE];
-char *address_pointer = &fb[0];
+char fb[WIDTH/2][HEIGHT/2];
 
 void VGA_initDisplay(int vsync_pin, int hsync_pin, int r_pin)
 {
@@ -24,23 +24,39 @@ void VGA_initDisplay(int vsync_pin, int hsync_pin, int r_pin)
 
   uint hsync_sm = 0;
   uint vsync_sm = 1;
+  uint rgb_sm = 2;
+
 
   hsync_init(pio, hsync_sm, hsync_offset, hsync_pin);
   vsync_init(pio, vsync_sm, vsync_offset, vsync_pin);
+  rgb_init(pio0, vsync_sm, vsync_offset, r_pin);
 
   pio_interrupt_clear(pio, 7);
   pio_interrupt_clear(pio, 1);
 
   pio_sm_put_blocking(pio, hsync_sm, 317);
   pio_sm_put_blocking(pio, vsync_sm, 479);
-  pio_enable_sm_mask_in_sync(pio, (1u << hsync_sm) | (1u << vsync_sm));
+  pio_enable_sm_mask_in_sync(pio, (1u << hsync_sm) | (1u << vsync_sm) | (1u << rgb_sm));
 }
 
 int main(void)
 {
-  VGA_initDisplay(16, 17, 0);
-
+  VGA_initDisplay(16, 17, 18);
   while (true) {
+    
+/*    for(int y = 0; y < 480; y++)
+    {
+      for(int x = 0; x < 640; x++)
+        pio_sm_put_blocking(pio0, 2, 0xFFFF0000);
+      for(int x = 0; x < 96+16+48; x++)
+        pio_sm_put_blocking(pio0, 2, 0x00000000);
+    }
+    for(int y = 0; y < 10+2+33; y++)
+    {
+      for(int x = 0; x < 640; x++)
+        pio_sm_put_blocking(pio0, 2, 0x0000000);
+    }*/
+ 
     tight_loop_contents();
   }
 }
