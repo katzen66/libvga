@@ -2,6 +2,7 @@
 
 .program rgb
     pull block
+    nop [15]
     set pins, 0b01111
 
 .wrap_target
