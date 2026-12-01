@@ -1,7 +1,8 @@
 .pio_version 0
 
 .program hsync
-    out y, 32     ; get horizontal_active from cpu
+    pull block
+    mov y, osr     ; get horizontal_active from cpu
     set pins, 1   ; pulse is on by default
 
 .wrap_target
@@ -36,10 +37,8 @@ void hsync_init(PIO pio, uint sm, uint offset, uint pin) {
    pio_gpio_init(pio, pin);
    pio_sm_set_consecutive_pindirs(pio, sm, pin, 1, true);
    pio_sm_config c = hsync_program_get_default_config(offset);
-   sm_config_set_clkdiv(&c, 5);
+   sm_config_set_clkdiv(&c, 10);
    sm_config_set_set_pins(&c, pin, 1);
    pio_sm_init(pio, sm, offset, &c);
-   pio_sm_put_blocking(pio, sm, 317); 
-   pio_sm_set_enabled(pio, sm, true);
 }
 %}
