@@ -10,6 +10,7 @@
 hsync_inactive:
     jmp x-- hsync_inactive
 
+    irq nowait 2
     set pins, 0 [24]   ; Flash off (20 + 1 instruction + 1 loopcmp + 1 hsynccmp)
     set y, 1 [22]
     irq nowait 6
