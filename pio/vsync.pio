@@ -1,11 +1,11 @@
 .pio_version 0
 .program vsync
-.side_set 1 opt
 
     pull block
 .wrap_target
     set pins 1
     mov x, osr
+
 active:
     wait 1 irq 6
     irq clear 2
@@ -14,11 +14,8 @@ active:
     irq nowait 1
 
     set pins, 0
-    set x, 1
-sync_signal:
     wait 1 irq 6
-    jmp x--, sync_signal
-
+    wait 1 irq 6
 .wrap
 
 % c-sdk {
@@ -26,9 +23,8 @@ void vsync_init(PIO pio, uint sm, uint offset, uint pin) {
    pio_gpio_init(pio, pin);
    pio_sm_set_consecutive_pindirs(pio, sm, pin, 1, true);
    pio_sm_config c = vsync_program_get_default_config(offset);
-   sm_config_set_clkdiv(&c, 10);
+   sm_config_set_clkdiv(&c, 5);
    sm_config_set_set_pins(&c, pin, 1);
-   sm_config_set_sideset_pins(&c, pin);
    pio_sm_init(pio, sm, offset, &c);
 }
 %}
