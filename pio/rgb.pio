@@ -2,20 +2,26 @@
 
 .program rgb
     pull block
-    set pins, 0b01111
+    set y, 0b01111
 
 .wrap_target
-    mov x, osr
+    mov x, osr [3]
 
 pixel_zone:
+    mov pins, y
+    mov y, ~y [1]
     jmp x-- pixel_zone    ; sleep while pixel zone
 
-    set pins, 0b00000 [16]
-    irq nowait 7 [31]
-    nop [29]
+    set pins, 0b00000 [17]
+    nop [15]
+    nop [31]
+    irq wait 7 [31]
     
-    set pins, 0b01111
-    nop
+    set x, 5
+LOOP:
+    nop [31]
+    jmp x-- LOOP
+    nop [27]
 .wrap             ; continue
 
 
@@ -24,8 +30,9 @@ void rgb_init(PIO pio, uint sm, uint offset, uint pin) {
    for (uint i = 0; i < 4; i++) pio_gpio_init(pio, pin + i);
    pio_sm_set_consecutive_pindirs(pio, sm, pin, 4, true);
    pio_sm_config c = rgb_program_get_default_config(offset);
-   sm_config_set_clkdiv(&c, 10);
+   sm_config_set_clkdiv(&c, 2.5f);
    sm_config_set_set_pins(&c, pin, 4);
+   sm_config_set_out_pins(&c, pin, 4);
    pio_sm_init(pio, sm, offset, &c);
 }
 %}
