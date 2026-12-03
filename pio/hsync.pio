@@ -1,20 +1,14 @@
 .pio_version 0
 
 .program hsync
-    pull block
-
 .wrap_target
     set pins 1
-    mov x, osr
-
     wait 1 irq 7
     irq nowait 2
     set pins, 0 [24]   ; Flash off (20 + 1 instruction + 1 loopcmp + 1 hsynccmp)
     set y, 1 [22]
     irq wait 6
 .wrap             ; continue
-
-
 % c-sdk {
 void hsync_init(PIO pio, uint sm, uint offset, uint pin) {
    pio_gpio_init(pio, pin);
