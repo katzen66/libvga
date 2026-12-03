@@ -4,7 +4,6 @@
 .wrap_target
     set pins 1
     wait 1 irq 7
-    irq nowait 2
     set pins, 0 [24]   ; Flash off (20 + 1 instruction + 1 loopcmp + 1 hsynccmp)
     set y, 1 [22]
     irq wait 6
