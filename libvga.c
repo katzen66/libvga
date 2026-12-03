@@ -45,6 +45,7 @@ void VGA_initDisplay(int vsync_pin, int hsync_pin, int r_pin)
 
 int main(void)
 {
+  uint32_t t=0xF0F0F0F0; 
   VGA_initDisplay(16, 17, 18);
   while (true) {
     
@@ -60,7 +61,9 @@ int main(void)
       for(int x = 0; x < 640; x++)
         pio_sm_put_blocking(pio0, 2, 0x0000000);
     }*/
- 
+
+    pio_sm_put_blocking(pio1, 2, t);
+    t=~t;
     tight_loop_contents();
   }
 }

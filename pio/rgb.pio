@@ -2,14 +2,13 @@
 
 .program rgb
     pull block
-    set y, 0b01111
+    mov y, osr
 
 .wrap_target
-    mov x, osr [3]
+    mov x, y [3]
 
 pixel_zone:
-    mov pins, y
-    mov y, ~y [1]
+    out pins, 4 [2]
     jmp x-- pixel_zone    ; sleep while pixel zone
 
     set pins, 0b00000 [17]
@@ -33,6 +32,7 @@ void rgb_init(PIO pio, uint sm, uint offset, uint pin) {
    sm_config_set_clkdiv(&c, 2.5f);
    sm_config_set_set_pins(&c, pin, 4);
    sm_config_set_out_pins(&c, pin, 4);
+   sm_config_set_out_shift(&c, true, true, 32);
    pio_sm_init(pio, sm, offset, &c);
 }
 %}
