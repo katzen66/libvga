@@ -36,16 +36,15 @@ void VGA_initDisplay(int vsync_pin, int hsync_pin, int r_pin)
   pio_interrupt_clear(pio, 2);
   pio_interrupt_clear(pio, 1);
 
-  pio_sm_put_blocking(pio, hsync_sm, 320);
   pio_sm_put_blocking(pio, vsync_sm, 521);
-  pio_sm_put_blocking(pio, rgb_sm, 318);
+  pio_sm_put_blocking(pio, rgb_sm, 319);
   pio_enable_sm_mask_in_sync(pio, (1u << hsync_sm) | (1u << vsync_sm) | (1u << rgb_sm));
 
 }
 
 int main(void)
 {
-  uint32_t t=0xF0F0F0F0; 
+  uint32_t t=0x0000000F; 
   VGA_initDisplay(16, 17, 18);
   while (true) {
     
@@ -63,7 +62,6 @@ int main(void)
     }*/
 
     pio_sm_put_blocking(pio1, 2, t);
-    t=~t;
     tight_loop_contents();
   }
 }

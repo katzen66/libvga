@@ -5,22 +5,22 @@
     mov y, osr
 
 .wrap_target
-    mov x, y [3]
+    mov x, y [1]
 
 pixel_zone:
-    out pins, 4 [2]
+    out pins, 4
     jmp x-- pixel_zone    ; sleep while pixel zone
 
-    set pins, 0b00000 [17]
+    set pins, 0b00000 [8]
+    nop [7]
     nop [15]
-    nop [31]
-    irq wait 7 [31]
+    irq wait 7 [15]
     
     set x, 5
 LOOP:
-    nop [31]
+    nop [15]
     jmp x-- LOOP
-    nop [27]
+    nop [13]
 .wrap             ; continue
 
 
@@ -29,7 +29,7 @@ void rgb_init(PIO pio, uint sm, uint offset, uint pin) {
    for (uint i = 0; i < 4; i++) pio_gpio_init(pio, pin + i);
    pio_sm_set_consecutive_pindirs(pio, sm, pin, 4, true);
    pio_sm_config c = rgb_program_get_default_config(offset);
-   sm_config_set_clkdiv(&c, 2.5f);
+   sm_config_set_clkdiv(&c, 5);
    sm_config_set_set_pins(&c, pin, 4);
    sm_config_set_out_pins(&c, pin, 4);
    sm_config_set_out_shift(&c, true, true, 32);
