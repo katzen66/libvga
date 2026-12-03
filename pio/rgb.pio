@@ -12,11 +12,13 @@ pixel_zone:
     jmp x-- pixel_zone    ; sleep while pixel zone
 
     set pins, 0b00000
-    nop [31]
-    nop [23]
-    nop [20]
-    set pins, 0b01111
+    nop [15]
     irq nowait 7
+    nop [31]
+    nop [28]
+    
+    set pins, 0b01111
+    nop
 .wrap             ; continue
 
 

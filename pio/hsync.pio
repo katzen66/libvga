@@ -7,9 +7,7 @@
     set pins 1
     mov x, osr
 
-hsync_inactive:
-    jmp x-- hsync_inactive
-
+    wait 1 irq 7
     irq nowait 2
     set pins, 0 [24]   ; Flash off (20 + 1 instruction + 1 loopcmp + 1 hsynccmp)
     set y, 1 [22]
