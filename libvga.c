@@ -1,9 +1,13 @@
+/* Generated from: test.bmp */
+/* Size: 320x240, threshold: 128, invert: False, order: lsb-first */
+/* 4 bits/pixel: 1->0xF, 0->0x0; 8 pixels packed per uint32_t, row padded to uint32_t */
+#include "pico/stdlib.h"
 #include "libvga.h"
 #include "hardware/pio.h"
 #include "hsync.pio.h"
 #include "vsync.pio.h"
 #include "rgb.pio.h"
-#include "pico/stdlib.h"
+#include "img.h"
 
 #define H_ACTIVE 655   // (active + frontporch - 1) - one cycle delay for mov
 #define V_ACTIVE 479   // (active - 1)
@@ -37,14 +41,13 @@ void VGA_initDisplay(int vsync_pin, int hsync_pin, int r_pin)
   pio_interrupt_clear(pio, 1);
 
   pio_sm_put_blocking(pio, vsync_sm, 522);
-  pio_sm_put_blocking(pio, rgb_sm, 319);
+  pio_sm_put_blocking(pio, rgb_sm, FBUF_WIDTH-1);
   pio_enable_sm_mask_in_sync(pio, (1u << hsync_sm) | (1u << vsync_sm) | (1u << rgb_sm));
 
 }
 
 int main(void)
 {
-  uint32_t t=0x0000000F; 
   VGA_initDisplay(16, 17, 18);
   while (true) {
     
@@ -60,11 +63,14 @@ int main(void)
       for(int x = 0; x < 640; x++)
         pio_sm_put_blocking(pio0, 2, 0x0000000);
     }*/
-
-    for(uint16_t i=0; i< 525;i++)
+    for(uint8_t i=0; i<33; i++) for(uint8_t j=0; j<FBUF_WORDS_PER_ROW;j++) pio_sm_put_blocking(pio1, 2, 0);
+    for(uint8_t i=0; i<FBUF_HEIGHT;i++)
     {
-      for(uint8_t j=0; j<40;j++) pio_sm_put_blocking(pio1, 2, (i%48==0) ? 0xFFFFFFFF : 0);
+      (void)fbuf[i][i];
+      for(uint8_t j=0; j<FBUF_WORDS_PER_ROW;j++) pio_sm_put_blocking(pio1, 2, fbuf[i][j]);
+      for(uint8_t j=0; j<FBUF_WORDS_PER_ROW;j++) pio_sm_put_blocking(pio1, 2, fbuf[i][j]);
     }
+    for(uint8_t i=0; i<12; i++) for(uint8_t j=0; j<FBUF_WORDS_PER_ROW;j++) pio_sm_put_blocking(pio1, 2, 0);
     tight_loop_contents();
   }
 }

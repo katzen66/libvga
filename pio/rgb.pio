@@ -2,7 +2,7 @@
 
 .program rgb
     pull block
-    mov y, osr
+    out y, 32
 
 .wrap_target
     mov x, y [1]
@@ -11,17 +11,17 @@ pixel_zone:
     out pins, 4
     jmp x-- pixel_zone    ; sleep while pixel zone
 
-    set pins, 0b00000 [8]
+    set pins, 0b00000 [7]
     nop [7]
     nop [15]
     nop [15]
     irq wait 7
     
-    set x, 5
+    set x, 6
 LOOP:
-    nop [15]
+    nop [14]
     jmp x-- LOOP
-    nop [13]
+    nop [1]
 .wrap             ; continue
 
 
