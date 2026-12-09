@@ -21,34 +21,34 @@ char fb[WIDTH/2][HEIGHT/2];
 static uint hsync_sm = 0;
 static uint vsync_sm = 1;
 static uint rgb_sm = 2;
-static PIO pio = pio1;
+static PIO vga_pio = pio1;
 void VGA_initDisplay(int vsync_pin, int hsync_pin, int r_pin)
 {
-  pio_enable_sm_mask_in_sync(pio, 0u);
-  uint hsync_offset = pio_add_program(pio, &hsync_program);
-  uint vsync_offset = pio_add_program(pio, &vsync_program);
-  uint rgb_offset = pio_add_program(pio, &rgb_program);
+  pio_enable_sm_mask_in_sync(vga_pio, 0u);
+  uint hsync_offset = pio_add_program(vga_pio, &hsync_program);
+  uint vsync_offset = pio_add_program(vga_pio, &vsync_program);
+  uint rgb_offset = pio_add_program(vga_pio, &rgb_program);
 
-  hsync_init(pio, hsync_sm, hsync_offset, hsync_pin);
-  vsync_init(pio, vsync_sm, vsync_offset, vsync_pin);
-  rgb_init(pio, rgb_sm, rgb_offset, r_pin);
+  hsync_init(vga_pio, hsync_sm, hsync_offset, hsync_pin);
+  vsync_init(vga_pio, vsync_sm, vsync_offset, vsync_pin);
+  rgb_init(vga_pio, rgb_sm, rgb_offset, r_pin);
 
-  pio_interrupt_clear(pio, 7);
-  pio_interrupt_clear(pio, 6);
+  pio_interrupt_clear(vga_pio, 7);
+  pio_interrupt_clear(vga_pio, 6);
 
-  pio_sm_put_blocking(pio, vsync_sm, 522);
-  pio_sm_put_blocking(pio, rgb_sm, FBUF_WIDTH-1);
-  pio_enable_sm_mask_in_sync(pio, (1u << hsync_sm) | (1u << vsync_sm) | (1u << rgb_sm));
+  pio_sm_put_blocking(vga_pio, vsync_sm, 522);
+  pio_sm_put_blocking(vga_pio, rgb_sm, FBUF_WIDTH-1);
+  pio_enable_sm_mask_in_sync(vga_pio, (1u << hsync_sm) | (1u << vsync_sm) | (1u << rgb_sm));
 }
 void VGA_putFB(const uint32_t fbuf[], uint32_t ROWS, uint32_t ROW_WORDS, uint32_t ROW_FILLER)
 {
-  for(uint8_t i=0; i<33; i++) for(uint8_t j=0; j<ROW_WORDS;j++) pio_sm_put_blocking(pio1, 2, 0);
+  for(uint8_t i=0; i<33; i++) for(uint8_t j=0; j<ROW_WORDS;j++) pio_sm_put_blocking(vga_pio, rgb_sm, 0);
     for(uint8_t i=0; i<ROWS;i++)
     {
-      for(uint8_t j=0; j<ROW_WORDS;j++) pio_sm_put_blocking(pio1, 2, fbuf[i*ROW_WORDS+j]);
-      for(uint8_t j=0; j<ROW_WORDS;j++) pio_sm_put_blocking(pio1, 2, fbuf[i*ROW_WORDS+j]);
+      for(uint8_t j=0; j<ROW_WORDS;j++) pio_sm_put_blocking(vga_pio, rgb_sm, fbuf[i*ROW_WORDS+j]);
+      for(uint8_t j=0; j<ROW_WORDS;j++) pio_sm_put_blocking(vga_pio, rgb_sm, fbuf[i*ROW_WORDS+j]);
     }
-    for(uint8_t i=0; i<ROW_FILLER; i++) for(uint8_t j=0; j<ROW_WORDS;j++) pio_sm_put_blocking(pio1, 2, 0);
+    for(uint8_t i=0; i<ROW_FILLER; i++) for(uint8_t j=0; j<ROW_WORDS;j++) pio_sm_put_blocking(vga_pio, rgb_sm, 0);
 }
 
 int main(void)
