@@ -149,12 +149,12 @@ print(f"#define {name.upper()}_WIDTH {width}")
 print(f"#define {name.upper()}_HEIGHT {height}")
 print(f"#define {name.upper()}_WORDS_PER_ROW {words_per_row}")
 print()
-print(f"uint32_t {name}[{name.upper()}_HEIGHT][{name.upper()}_WORDS_PER_ROW] = {{")
+print(f"uint32_t {name}[{name.upper()}_HEIGHT * {name.upper()}_WORDS_PER_ROW] = {{")
 for y in range(height):
     row_words = words[y * words_per_row:(y + 1) * words_per_row]
     line = ", ".join(f"0x{w:08X}u" for w in row_words)
     comma = "," if y + 1 < height else ""
-    print(f"    {{ {line} }}{comma}")
+    print(f"    {line}{comma}")
 print("};")
 PY
 
