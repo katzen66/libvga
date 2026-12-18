@@ -17,6 +17,7 @@ pico_generate_pio_header(libvga ${CMAKE_CURRENT_LIST_DIR}/pio/rgb.pio)
 
 target_link_libraries(libvga
     pico_stdlib
+    hardware_dma
     hardware_pio
 )
 
