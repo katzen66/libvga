@@ -75,7 +75,8 @@ void VGA_putFB_DMA(const volatile uint32_t fbuf[], uint32_t ROWS, uint32_t ROW_W
     dma_channel_configure(dma_chan, &dma_rgb, &vga_pio->txf[rgb_sm], &fbuf[i*ROW_WORDS], ROW_WORDS, true);
     dma_channel_wait_for_finish_blocking(dma_chan);
   }
-  for(uint8_t i=0; i<ROW_FILLER; i++) for(uint8_t j=0; j<ROW_WORDS;j++) pio_sm_put_blocking(vga_pio, rgb_sm, 0);
+  dma_channel_configure(dma_chan, &dma_blanking, &vga_pio->txf[rgb_sm], &blank, ROW_FILLER*ROW_WORDS, true);
+  dma_channel_wait_for_finish_blocking(dma_chan);
 
 }
 int main(void)
