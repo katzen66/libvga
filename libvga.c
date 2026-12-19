@@ -1,6 +1,3 @@
-/* Generated from: test.bmp */
-/* Size: 320x240, threshold: 128, invert: False, order: lsb-first */
-/* 4 bits/pixel: 1->0xF, 0->0x0; 8 pixels packed per uint32_t, row padded to uint32_t */
 #include "pico/stdlib.h"
 #include "libvga.h"
 #include "hardware/dma.h"
@@ -123,7 +120,7 @@ static void init_dma()
   irq_set_exclusive_handler(DMA_IRQ_0, dma_handler);
   irq_set_enabled(DMA_IRQ_0, true);
 }
-void VGA_initDisplay(int vsync_pin, int hsync_pin, int r_pin)
+void VGA_initDisplay(int vsync_pin, int hsync_pin, int r_pin, bool useDMA)
 {
   pio_enable_sm_mask_in_sync(vga_pio, 0u);
   uint hsync_offset = pio_add_program(vga_pio, &hsync_program);
@@ -137,7 +134,7 @@ void VGA_initDisplay(int vsync_pin, int hsync_pin, int r_pin)
   pio_interrupt_clear(vga_pio, 7);
   pio_interrupt_clear(vga_pio, 6);
 
-  init_dma();
+  if(useDMA) init_dma();
 
   pio_sm_put_blocking(vga_pio, vsync_sm, 522);
   pio_sm_put_blocking(vga_pio, rgb_sm, FBUF_WIDTH-1);
@@ -174,7 +171,7 @@ void VGA_putFB_DMA(const volatile uint32_t fbuf[])
 }
 int main(void)
 {
-  VGA_initDisplay(16, 17, 18);
+  VGA_initDisplay(16, 17, 18, true);
   while (true)
   {
     tight_loop_contents();

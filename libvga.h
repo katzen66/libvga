@@ -17,6 +17,6 @@ enum VGACOLOR
   WHITE = 0b111,
 };
 void VGA_setpx(int x, int y, char color);
-void VGA_initDisplay(int vsync_pin, int hsync_pin, int r_pin);
+void VGA_initDisplay(int vsync_pin, int hsync_pin, int r_pin, bool useDMA);
 void VGA_fillScreen(char color);
 #endif
