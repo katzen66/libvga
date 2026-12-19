@@ -2,7 +2,7 @@
 
 all: build
 
-build: build/libvga.uf2
+build: build/vga_demo.uf2
 
 lsp: lsp/compile_commands.json
 
@@ -16,10 +16,10 @@ SDK_CMAKE = -DCMAKE_SYSTEM_NAME=Generic \
 	-DPICO_SDK_PATH=/usr/share/pico-sdk \
 	-DPICO_PLATFORM=rp2040
 
-SOURCES = libvga.c pio/*
+SOURCES = libvga.c demo.c libvga.h img.h pio/*
 
-build/libvga.uf2: $(SOURCES) CMakeLists.txt pico_sdk_import.cmake
+build/vga_demo.uf2: $(SOURCES) CMakeLists.txt pico_sdk_import.cmake
 	cmake -B build $(SDK_CMAKE) -DCMAKE_EXPORT_COMPILE_COMMANDS=ON && cmake --build build
 
-flash: build/libvga.uf2
-	cp build/libvga.uf2 /run/media/katzen/RPI-RP2/
+flash: build/vga_demo.uf2
+	cp build/vga_demo.uf2 /run/media/katzen/RPI-RP2/

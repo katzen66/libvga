@@ -6,7 +6,6 @@
 #include "hsync.pio.h"
 #include "vsync.pio.h"
 #include "rgb.pio.h"
-#include "img.h"
 
 #define H_ACTIVE 655   // (active + frontporch - 1) - one cycle delay for mov
 #define V_ACTIVE 479   // (active - 1)
@@ -22,6 +21,7 @@ static PIO vga_pio = pio1;
 static uint data_chan, ctrl_chan, cycl_chan;
 static dma_channel_config dma_blanking, dma_rgb;
 static uint32_t blank = 0;
+static const uint32_t *g_fb = NULL;
 typedef struct {
     uintptr_t read_addr;
     uintptr_t write_addr;
@@ -67,7 +67,7 @@ static void init_dma()
   size_t cmd = 1;
   for (size_t row = 0; row < FBUF_HEIGHT; row++) {
     dma_cmd_t line = (dma_cmd_t){
-      .read_addr      = (uintptr_t)&fbuf[row * FBUF_WORDS_PER_ROW],
+      .read_addr      = (uintptr_t)&g_fb[row * FBUF_WORDS_PER_ROW],
       .write_addr     = (uintptr_t)&vga_pio->txf[rgb_sm],
       .transfer_count = FBUF_WORDS_PER_ROW,
       .ctrl           = rgb_ctrl,
@@ -120,8 +120,9 @@ static void init_dma()
   irq_set_exclusive_handler(DMA_IRQ_0, dma_handler);
   irq_set_enabled(DMA_IRQ_0, true);
 }
-void VGA_initDisplay(int vsync_pin, int hsync_pin, int r_pin, bool useDMA)
+void VGA_initDisplay(int vsync_pin, int hsync_pin, int r_pin, bool useDMA, const uint32_t *fb)
 {
+  g_fb = fb;
   pio_enable_sm_mask_in_sync(vga_pio, 0u);
   uint hsync_offset = pio_add_program(vga_pio, &hsync_program);
   uint vsync_offset = pio_add_program(vga_pio, &vsync_program);
@@ -168,12 +169,4 @@ void VGA_putFB_DMA(const uint32_t fbuf[])
   dma_channel_configure(data_chan, &dma_blanking, &vga_pio->txf[rgb_sm], &blank, ROW_FILLER*FBUF_WORDS_PER_ROW, true);
   dma_channel_wait_for_finish_blocking(data_chan);
 
-}
-int main(void)
-{
-  VGA_initDisplay(16, 17, 18, true);
-  while (true)
-  {
-    tight_loop_contents();
-  }
 }
