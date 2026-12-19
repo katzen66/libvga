@@ -10,8 +10,6 @@
 #include "vsync.pio.h"
 #include "rgb.pio.h"
 #include "img.h"
-#include <stdint.h>
-#include <sys/types.h>
 
 #define H_ACTIVE 655   // (active + frontporch - 1) - one cycle delay for mov
 #define V_ACTIVE 479   // (active - 1)
@@ -37,6 +35,12 @@ typedef struct {
 // 33 top blank + 480 visible (240 rows * 2) + 12 bottom blank + 1 restart command
 static dma_cmd_t rgb_cmdlist[1 + (2 * FBUF_HEIGHT) + 1 + 1];
 static const uintptr_t rgb_cmdlist_start = (uintptr_t)&rgb_cmdlist[0];
+
+static void __isr dma_handler(void)
+{
+  dma_hw->ints0 = 1u << data_chan;
+  dma_channel_hw_addr(ctrl_chan)->al1_transfer_count_trig = 4;
+}
 
 static void init_dma()
 {
@@ -114,9 +118,10 @@ static void init_dma()
       false
   );
 
-  // Enable on IRQ0 lane so completion latches in dma_hw->ints0 (polled in main).
   dma_hw->ints0 = 1u << data_chan;
   dma_channel_set_irq0_enabled(data_chan, true);
+  irq_set_exclusive_handler(DMA_IRQ_0, dma_handler);
+  irq_set_enabled(DMA_IRQ_0, true);
 }
 void VGA_initDisplay(int vsync_pin, int hsync_pin, int r_pin)
 {
@@ -172,10 +177,6 @@ int main(void)
   VGA_initDisplay(16, 17, 18);
   while (true)
   {
-    if (dma_hw->ints0 & (1u << data_chan)) {
-      dma_hw->ints0 = 1u << data_chan;
-      dma_channel_hw_addr(ctrl_chan)->al1_transfer_count_trig = 4;
-    }
     tight_loop_contents();
   }
 }
