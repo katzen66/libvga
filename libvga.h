@@ -1,6 +1,7 @@
 #ifndef _LIBVGA_H
 #define _LIBVGA_H
 
+#include <stdint.h>
 #define WIDTH 640
 #define HEIGHT 480
 #define FBSIZE WIDTH*HEIGHT/2 //(2 pixels per byte)
@@ -18,5 +19,7 @@ enum VGACOLOR
 };
 void VGA_setpx(int x, int y, char color);
 void VGA_initDisplay(int vsync_pin, int hsync_pin, int r_pin, bool useDMA);
+void VGA_putFB(const uint32_t fbuf[]);
+void VGA_putFB_DMA(const uint32_t fbuf[]);
 void VGA_fillScreen(char color);
 #endif

@@ -154,7 +154,7 @@ void VGA_putFB(const uint32_t fbuf[])
     for(uint8_t i=0; i<ROW_FILLER; i++) for(uint8_t j=0; j<FBUF_WORDS_PER_ROW;j++) pio_sm_put_blocking(vga_pio, rgb_sm, 0);
 }
 
-void VGA_putFB_DMA(const volatile uint32_t fbuf[])
+void VGA_putFB_DMA(const uint32_t fbuf[])
 {
   dma_channel_configure(data_chan, &dma_blanking, &vga_pio->txf[rgb_sm], &blank, 33*FBUF_WORDS_PER_ROW, true);
   dma_channel_wait_for_finish_blocking(data_chan);
